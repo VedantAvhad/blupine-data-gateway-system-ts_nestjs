@@ -1,0 +1,15 @@
+.live-page {
+  display: flex;
+  height: 100%;
+}
+
+.live-sidebar {
+  width: 280px;
+  border-right: 1px solid #ddd;
+  overflow-y: auto;
+}
+
+.live-content {
+  flex: 1;
+  padding: 16px;
+}

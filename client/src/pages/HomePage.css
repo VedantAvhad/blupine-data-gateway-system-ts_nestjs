@@ -1,0 +1,104 @@
+.home-container {
+  min-height: calc(100vh - 70px);
+  padding: 2rem 0;
+  background: #f5f7fa;
+}
+
+/* ================= HEADER ================= */
+.home-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #212529;
+}
+
+.home-subtitle {
+  max-width: 850px;
+  color: #6c757d;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* ================= STATS ================= */
+.stats-card {
+  border-radius: 14px;
+  transition: all 0.2s ease;
+}
+
+.stats-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+
+/* ================= MODULE CARDS ================= */
+.home-card {
+  border-radius: 16px;
+  cursor: pointer;
+  overflow: hidden;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+.home-card .card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #212529;
+}
+
+.home-card .card-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* ================= BUTTONS ================= */
+.home-card .btn {
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+/* ================= FOOTER ================= */
+.home-footer-note {
+  color: #6c757d;
+  font-size: 0.92rem;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+
+  .home-container {
+    padding: 1.5rem 0;
+  }
+
+  .home-title {
+    font-size: 1.8rem;
+  }
+
+  .home-subtitle {
+    font-size: 0.95rem;
+  }
+
+}
+
+@media (max-width: 576px) {
+
+  .home-title {
+    font-size: 1.5rem;
+  }
+
+  .home-card .card-title {
+    font-size: 1rem;
+  }
+
+  .home-card .card-text {
+    font-size: 0.9rem;
+  }
+
+}

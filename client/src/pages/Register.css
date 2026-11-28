@@ -1,0 +1,118 @@
+/* ===== Register Page Layout ===== */
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #f9fafb, #e2e8f0);
+  padding: 1.5rem;
+}
+
+/* ===== Card Styling ===== */
+.register-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  padding: 2rem 2.5rem;
+  width: 100%;
+  max-width: 420px;
+  transition: all 0.3s ease;
+}
+
+.register-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== Title ===== */
+.register-card h2 {
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.8rem;
+  margin-bottom: 1.5rem;
+  color: #1e293b;
+}
+
+/* ===== Form Styling ===== */
+.register-form .form-group {
+  margin-bottom: 1.2rem;
+}
+
+.register-form label {
+  font-weight: 500;
+  color: #334155;
+  margin-bottom: 0.3rem;
+  display: inline-block;
+  margin-right: 4rem;
+}
+
+.register-form input {
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  padding: 0.75rem;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+.register-form input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  outline: none;
+}
+
+/* ===== Register Button ===== */
+.register-btn {
+  width: 100%;
+  background-color: #2563eb;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.register-btn:hover {
+  background-color: #1e40af;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* ===== Footer Text ===== */
+.register-footer {
+  text-align: center;
+  margin-top: 1rem;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.register-footer a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.register-footer a:hover {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+/* ===== Feedback Message ===== */
+.register-form p {
+  text-align: center;
+  margin-top: 1rem;
+  color: #dc2626;
+  font-weight: 500;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 480px) {
+  .register-card {
+    padding: 1.5rem;
+  }
+
+  .register-card h2 {
+    font-size: 1.5rem;
+  }
+}

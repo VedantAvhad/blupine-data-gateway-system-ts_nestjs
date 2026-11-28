@@ -1,0 +1,186 @@
+/* ================= TREE WRAPPER ================= */
+.tree-wrapper {
+  padding: 4px 0;
+}
+
+/* ================= NODE ================= */
+.tree-node {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 8px 10px;
+  margin: 2px 0;
+
+  border-radius: 10px;
+
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+/* ================= NODE HOVER ================= */
+.tree-node:hover {
+  background: #f8fafc;
+}
+
+/* ================= ACTIVE NODE ================= */
+.tree-node.active-node {
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+
+  box-shadow:
+    0 1px 2px rgba(0,0,0,0.04),
+    inset 0 0 0 1px rgba(14,165,233,0.08);
+}
+
+/* ================= LABEL ================= */
+.tree-label {
+  flex: 1;
+
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+
+  cursor: pointer;
+
+  user-select: none;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ACTIVE LABEL */
+.tree-node.active-node .tree-label {
+  color: #0369a1;
+  font-weight: 600;
+}
+
+/* ================= CHILD ================= */
+.tree-child {
+  margin-left: 18px;
+  padding-left: 12px;
+
+  border-left: 1px dashed #d1d5db;
+}
+
+/* ================= SECTION ================= */
+.tree-section-header {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+
+  color: #9ca3af;
+
+  margin: 10px 0 6px;
+}
+
+/* ================= LEAF ================= */
+.tree-leaf {
+  margin-top: 2px;
+}
+
+/* ================= ACTIONS ================= */
+.tree-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ================= BUTTON BASE ================= */
+.tree-add-btn,
+.tree-edit-btn,
+.tree-delete-btn,
+.tree-upload-btn {
+  width: 26px;
+  height: 26px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease;
+}
+
+/* ================= BUTTON HOVER ================= */
+.tree-add-btn:hover,
+.tree-edit-btn:hover,
+.tree-delete-btn:hover,
+.tree-upload-btn:hover {
+  transform: scale(1.05);
+}
+
+/* ================= BUTTON COLORS ================= */
+.tree-add-btn {
+  color: #2563eb;
+}
+
+.tree-add-btn:hover {
+  background: #dbeafe;
+}
+
+.tree-edit-btn {
+  color: #ca8a04;
+}
+
+.tree-edit-btn:hover {
+  background: #fef3c7;
+}
+
+.tree-delete-btn {
+  color: #dc2626;
+}
+
+.tree-delete-btn:hover {
+  background: #fee2e2;
+}
+
+.tree-upload-btn {
+  color: #059669;
+}
+
+.tree-upload-btn:hover {
+  background: #d1fae5;
+}
+
+/* ================= EMPTY STATE ================= */
+.tree-empty {
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.tree-empty h6 {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.tree-empty p {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* ================= SCROLLBAR ================= */
+.config-tree-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.config-tree-container::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 999px;
+}
+
+.config-tree-container::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}

@@ -1,0 +1,252 @@
+/* ================= CONTAINER ================= */
+
+.overview-container {
+  width: 100%;
+}
+
+/* ================= TABLE WRAPPER ================= */
+
+.table-wrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 72vh;
+
+  border: 1px solid #dfe3e8;
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.04);
+
+  scroll-behavior: smooth;
+}
+
+/* ================= TABLE ================= */
+
+.overview-table {
+  min-width: 700px;
+  margin-bottom: 0;
+}
+
+.overview-table th,
+.overview-table td {
+  white-space: nowrap;
+  text-align: center;
+  vertical-align: middle;
+
+  font-size: 13px;
+
+  padding: 10px 12px;
+}
+
+/* ================= STICKY HEADER ================= */
+
+.overview-table thead th {
+  position: sticky;
+  top: 0;
+
+  background: #f8fafc;
+
+  z-index: 4;
+
+  font-weight: 600;
+
+  border-bottom: 2px solid #dfe3e8;
+}
+
+/* ================= STICKY COLUMN ================= */
+
+.sticky-col {
+  position: sticky;
+  left: 0;
+
+  background: #ffffff;
+
+  z-index: 5;
+
+  font-weight: 600;
+
+  border-right: 2px solid #dfe3e8;
+
+  box-shadow:
+    2px 0 4px rgba(0, 0, 0, 0.03);
+}
+
+/* sticky header + sticky column overlap fix */
+
+thead .sticky-col {
+  z-index: 6;
+}
+
+/* ================= GROUP HEADER ================= */
+
+.group-header {
+  text-align: center;
+
+  background: #f1f5f9;
+
+  font-weight: 700;
+
+  color: #334155;
+
+  border-bottom: 1px solid #dfe3e8;
+}
+
+/* ================= ROW STYLING ================= */
+
+.overview-table tbody tr {
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.overview-table tbody tr:hover {
+  background-color: #eff6ff;
+  cursor: pointer;
+}
+
+/* Optional selected row support */
+
+.overview-table tbody tr.active-row {
+  background-color: #dbeafe;
+}
+
+/* ================= STATUS TEXT ================= */
+
+.status-online {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.status-stale {
+  color: #ea580c;
+  font-weight: 600;
+}
+
+.status-offline {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* ================= FILTER DROPDOWN ================= */
+
+.column-filter-dropdown {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+/* button */
+
+.column-filter-dropdown button {
+  font-size: 13px;
+}
+
+/* dropdown panel */
+
+.dropdown-panel {
+  position: absolute;
+
+  top: 42px;
+  left: 0;
+
+  width: 240px;
+  max-height: 280px;
+
+  overflow-y: auto;
+
+  background: #ffffff;
+
+  border: 1px solid #dfe3e8;
+  border-radius: 10px;
+
+  padding: 12px;
+
+  z-index: 20;
+
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* checkbox labels */
+
+.dropdown-panel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 13px;
+
+  margin-bottom: 6px;
+
+  cursor: pointer;
+
+  color: #334155;
+}
+
+.dropdown-panel label:hover {
+  color: #2563eb;
+}
+
+/* ================= FILTER ACTIONS ================= */
+
+.filter-actions {
+  display: flex;
+  justify-content: space-between;
+
+  margin-bottom: 10px;
+}
+
+.filter-actions button {
+  font-size: 12px;
+
+  padding: 4px 8px;
+
+  border: none;
+
+  background: #f1f5f9;
+
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  transition: 0.15s ease;
+}
+
+.filter-actions button:hover {
+  background: #dbeafe;
+}
+
+/* ================= SCROLLBAR ================= */
+
+.table-wrapper::-webkit-scrollbar,
+.dropdown-panel::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb,
+.dropdown-panel::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 6px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover,
+.dropdown-panel::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 768px) {
+
+  .overview-table th,
+  .overview-table td {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  .dropdown-panel {
+    width: 200px;
+  }
+}
