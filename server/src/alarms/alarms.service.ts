@@ -1,0 +1,231 @@
+import {
+  Injectable,
+  Logger,
+} from '@nestjs/common';
+
+import { DatabaseService } from '../database/database.service.js';
+import { LiveGateway } from '../websocket/live.gateway.js';
+
+interface AlarmRule {
+  id: number;
+  device_id: number;
+  tag: string;
+  alarm_type: 'HIGH' | 'LOW' | 'SPIKE';
+  threshold: number;
+}
+
+interface ActiveAlarm {
+  id: number;
+  alarm_history_id: number;
+}
+
+interface PreviousValue {
+  value: number;
+}
+
+interface AlarmHistory {
+  id: number;
+  device_id: number;
+  tag: string;
+  value: number;
+  alarm_type: string;
+  message: string;
+  status: string;
+  created_at: Date;
+}
+
+interface TelemetryValue {
+  value: number;
+  unit: string | null;
+}
+
+@Injectable()
+export class AlarmsService {
+  private readonly logger = new Logger(AlarmsService.name);
+
+  constructor(
+    private readonly databaseService: DatabaseService,
+    private readonly liveGateway: LiveGateway,
+  ) {}
+
+  async evaluateAlarms(
+    deviceId: number,
+    deviceName: string,
+    data: Record<string, TelemetryValue>,
+  ): Promise<void> {
+    try {
+      const rulesResult =
+        await this.databaseService.query<AlarmRule>(
+          `SELECT id, device_id, tag, alarm_type, threshold
+           FROM alarm_rules
+           WHERE device_id = $1
+             AND enabled = TRUE`,
+          [deviceId],
+        );
+
+      for (const rule of rulesResult.rows) {
+        const incomingValue = data[rule.tag];
+
+        if (!incomingValue) {
+          continue;
+        }
+
+        const value = incomingValue.value;
+        let triggered = false;
+
+        switch (rule.alarm_type) {
+          case 'HIGH':
+            triggered = value > Number(rule.threshold);
+            break;
+
+          case 'LOW':
+            triggered = value < Number(rule.threshold);
+            break;
+
+          case 'SPIKE':
+            triggered = await this.isSpike(
+              deviceId,
+              rule.tag,
+              value,
+              Number(rule.threshold),
+            );
+            break;
+        }
+
+        const activeResult =
+          await this.databaseService.query<ActiveAlarm>(
+            `SELECT id, alarm_history_id
+             FROM active_alarms
+             WHERE device_id = $1
+               AND tag = $2
+               AND alarm_type = $3
+             LIMIT 1`,
+            [deviceId, rule.tag, rule.alarm_type],
+          );
+
+        const activeAlarm = activeResult.rows[0];
+
+        if (triggered && !activeAlarm) {
+          await this.createAlarm(
+            deviceId,
+            deviceName,
+            rule,
+            value,
+          );
+        } else if (!triggered && activeAlarm) {
+          await this.clearAlarm(activeAlarm);
+        }
+      }
+    } catch (error) {
+      // Match the existing Express behavior:
+      // alarm failures should not interrupt telemetry ingestion.
+      this.logger.error(
+        `Alarm evaluation failed for ${deviceName}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
+
+  private async isSpike(
+    deviceId: number,
+    tag: string,
+    currentValue: number,
+    threshold: number,
+  ): Promise<boolean> {
+    const result =
+      await this.databaseService.query<PreviousValue>(
+        `SELECT value
+         FROM device_latest
+         WHERE device_id = $1
+           AND tag = $2
+         LIMIT 1`,
+        [deviceId, tag],
+      );
+
+    const previousValue = result.rows[0];
+
+    if (!previousValue) {
+      return false;
+    }
+
+    return Math.abs(
+      currentValue - Number(previousValue.value),
+    ) > threshold;
+  }
+
+  private async createAlarm(
+    deviceId: number,
+    deviceName: string,
+    rule: AlarmRule,
+    value: number,
+  ): Promise<void> {
+    const message = `${rule.tag} ${rule.alarm_type} alarm`;
+
+    const historyResult =
+      await this.databaseService.query<AlarmHistory>(
+        `INSERT INTO alarm_history (
+           device_id,
+           tag,
+           value,
+           alarm_type,
+           message,
+           status,
+           created_at
+         )
+         VALUES ($1, $2, $3, $4, $5, 'ACTIVE', NOW())
+         RETURNING *`,
+        [
+          deviceId,
+          rule.tag,
+          value,
+          rule.alarm_type,
+          message,
+        ],
+      );
+
+    const history = historyResult.rows[0];
+
+    if (!history) {
+      throw new Error('Failed to create alarm history');
+    }
+
+    await this.databaseService.query(
+      `INSERT INTO active_alarms (
+         device_id,
+         tag,
+         alarm_type,
+         alarm_history_id
+       )
+       VALUES ($1, $2, $3, $4)`,
+      [
+        deviceId,
+        rule.tag,
+        rule.alarm_type,
+        history.id,
+      ],
+    );
+
+    this.liveGateway.emitAlarm({
+      deviceName,
+      ...history,
+    });
+  }
+
+  private async clearAlarm(
+    activeAlarm: ActiveAlarm,
+  ): Promise<void> {
+    await this.databaseService.query(
+      `UPDATE alarm_history
+       SET status = 'CLEARED',
+           cleared_at = NOW()
+       WHERE id = $1`,
+      [activeAlarm.alarm_history_id],
+    );
+
+    await this.databaseService.query(
+      `DELETE FROM active_alarms
+       WHERE id = $1`,
+      [activeAlarm.id],
+    );
+  }
+}

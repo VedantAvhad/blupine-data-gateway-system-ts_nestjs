@@ -17,6 +17,10 @@ import { DevicesModule } from './devices/devices.module.js';
 import { RegistersModule } from './registers/registers.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
 import { TreeModule } from './tree/tree.module.js';
+import { PollerModule } from './poller/poller.module.js';
+import { WebsocketModule } from './websocket/websocket.module.js';
+import { LiveDataModule } from './live-data/live-data.module.js';
+import { AlarmsModule } from './alarms/alarms.module.js';
 
 @Module({
   imports: [
@@ -37,6 +41,10 @@ import { TreeModule } from './tree/tree.module.js';
     RegistersModule,
     UploadsModule,
     TreeModule,
+    PollerModule,
+    WebsocketModule,
+    LiveDataModule,
+    AlarmsModule,
   ],
 
   controllers: [AppController],

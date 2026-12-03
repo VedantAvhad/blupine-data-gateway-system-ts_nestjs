@@ -14,13 +14,13 @@ async function bootstrap() {
 
   const port = configService.get('PORT');
 
+  // API prefix
+  app.setGlobalPrefix('api');
+
+  // Graceful shutdown
   app.enableShutdownHooks();
 
-  await app.listen(port);
-
-  console.log(`Application running on port ${port}`);
-
-  // After creating the Nest application:
+  // Global validation
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -28,6 +28,10 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
+  await app.listen(port);
+
+  console.log(`Application running on port ${port}`);
 }
 
 void bootstrap();
