@@ -21,6 +21,7 @@ import { PollerModule } from './poller/poller.module.js';
 import { WebsocketModule } from './websocket/websocket.module.js';
 import { LiveDataModule } from './live-data/live-data.module.js';
 import { AlarmsModule } from './alarms/alarms.module.js';
+import { AnalyticsModule } from './analytics/analytics.module.js';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { AlarmsModule } from './alarms/alarms.module.js';
     WebsocketModule,
     LiveDataModule,
     AlarmsModule,
+    AnalyticsModule,
   ],
 
   controllers: [AppController],

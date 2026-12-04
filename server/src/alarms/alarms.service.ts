@@ -1,10 +1,16 @@
 import {
   Injectable,
   Logger,
+  NotFoundException,
+  ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 
 import { DatabaseService } from '../database/database.service.js';
 import { LiveGateway } from '../websocket/live.gateway.js';
+
+import { CreateAlarmRuleDto } from './dto/create-alarm-rule.dto.js';
+import { UpdateAlarmRuleDto } from './dto/update-alarm-rule.dto.js';
 
 interface AlarmRule {
   id: number;
@@ -227,5 +233,196 @@ export class AlarmsService {
        WHERE id = $1`,
       [activeAlarm.id],
     );
+  }
+    async createRule(dto: CreateAlarmRuleDto) {
+    try {
+      const result = await this.databaseService.query(
+        `INSERT INTO alarm_rules (
+           device_id,
+           tag,
+           alarm_type,
+           threshold,
+           enabled
+         )
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING *`,
+        [
+          dto.deviceId,
+          dto.tag,
+          dto.alarmType,
+          dto.threshold,
+          dto.enabled ?? true,
+        ],
+      );
+
+      return result.rows[0];
+    } catch (error: any) {
+      if (error.code === '23505') {
+        throw new ConflictException(
+          'Alarm rule already exists for this device, tag and type',
+        );
+      }
+
+      if (error.code === '23503') {
+        throw new ConflictException('Invalid device ID');
+      }
+
+      throw error;
+    }
+  }
+
+  async getRules(deviceId: number) {
+    const result = await this.databaseService.query(
+      `SELECT *
+       FROM alarm_rules
+       WHERE device_id = $1
+       ORDER BY id`,
+      [deviceId],
+    );
+
+    return result.rows;
+  }
+
+  async updateRule(id: number, dto: UpdateAlarmRuleDto) {
+    const fields: string[] = [];
+    const values: unknown[] = [];
+
+    const updates = [
+      ['deviceId', 'device_id'],
+      ['tag', 'tag'],
+      ['alarmType', 'alarm_type'],
+      ['threshold', 'threshold'],
+      ['enabled', 'enabled'],
+    ] as const;
+
+    for (const [property, column] of updates) {
+      const value = dto[property];
+
+      if (value !== undefined) {
+        values.push(value);
+        fields.push(`${column} = $${values.length}`);
+      }
+    }
+
+    if (fields.length === 0) {
+      throw new BadRequestException(
+        'At least one field must be provided',
+      );
+    }
+
+    values.push(id);
+
+    try {
+      const result = await this.databaseService.query(
+        `UPDATE alarm_rules
+         SET ${fields.join(', ')}
+         WHERE id = $${values.length}
+         RETURNING *`,
+        values,
+      );
+
+      if (!result.rows[0]) {
+        throw new NotFoundException('Alarm rule not found');
+      }
+
+      return result.rows[0];
+    } catch (error: any) {
+      if (error.code === '23505') {
+        throw new ConflictException(
+          'Alarm rule already exists for this device, tag and type',
+        );
+      }
+
+      if (error.code === '23503') {
+        throw new ConflictException('Invalid device ID');
+      }
+
+      throw error;
+    }
+  }
+
+  async deleteRule(id: number) {
+    const result = await this.databaseService.query(
+      `DELETE FROM alarm_rules
+       WHERE id = $1
+       RETURNING id`,
+      [id],
+    );
+
+    if (!result.rows[0]) {
+      throw new NotFoundException('Alarm rule not found');
+    }
+
+    return result.rows[0];
+  }
+
+  async getActiveAlarms() {
+    const result = await this.databaseService.query(
+      `SELECT
+        aa.id,
+        aa.device_id,
+        d.name AS device_name,
+        aa.tag,
+        aa.alarm_type,
+        aa.created_at,
+        ah.value,
+        ah.message,
+        ah.status,
+        ah.acknowledged,
+        ah.acknowledged_by,
+        ah.acknowledged_at
+      FROM active_alarms aa
+      JOIN devices d ON d.id = aa.device_id
+      JOIN alarm_history ah
+        ON ah.id = aa.alarm_history_id
+      ORDER BY aa.created_at DESC`,
+    );
+
+    return result.rows;
+  }
+
+  async getAlarmHistory() {
+    const result = await this.databaseService.query(
+      `SELECT
+        ah.id,
+        ah.device_id,
+        d.name AS device_name,
+        ah.tag,
+        ah.value,
+        ah.alarm_type,
+        ah.message,
+        ah.status,
+        ah.acknowledged,
+        ah.acknowledged_by,
+        ah.acknowledged_at,
+        ah.created_at,
+        ah.cleared_at
+      FROM alarm_history ah
+      JOIN devices d ON d.id = ah.device_id
+      ORDER BY ah.created_at DESC`,
+    );
+
+    return result.rows;
+  }
+
+  async acknowledgeAlarm(
+    id: number,
+    userId: number,
+  ) {
+    const result = await this.databaseService.query(
+      `UPDATE alarm_history
+      SET acknowledged = TRUE,
+          acknowledged_by = $2,
+          acknowledged_at = NOW()
+      WHERE id = $1
+      RETURNING *`,
+      [id, userId],
+    );
+
+    if (!result.rows[0]) {
+      throw new NotFoundException('Alarm history record not found');
+    }
+
+    return result.rows[0];
   }
 }
