@@ -22,6 +22,9 @@ import { WebsocketModule } from './websocket/websocket.module.js';
 import { LiveDataModule } from './live-data/live-data.module.js';
 import { AlarmsModule } from './alarms/alarms.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
+import { AuditModule } from './audit/audit.module.js';
+import { ScheduleModule } from '@nestjs/schedule';
+import { SchedulerModule } from './schedular/scheduler.module.js';
 
 @Module({
   imports: [
@@ -31,6 +34,7 @@ import { AnalyticsModule } from './analytics/analytics.module.js';
       validate: validateEnvironment,
     }),
 
+    ScheduleModule.forRoot(),
     DatabaseModule,
     AuthModule,
     UsersModule,
@@ -47,6 +51,9 @@ import { AnalyticsModule } from './analytics/analytics.module.js';
     LiveDataModule,
     AlarmsModule,
     AnalyticsModule,
+    AuditModule,
+    ScheduleModule.forRoot(),
+    SchedulerModule,
   ],
 
   controllers: [AppController],

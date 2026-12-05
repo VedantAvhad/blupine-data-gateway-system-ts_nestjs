@@ -8,6 +8,7 @@ import {
 
 import { DatabaseService } from '../database/database.service.js';
 import { LiveGateway } from '../websocket/live.gateway.js';
+import { AuditService } from '../audit/audit.service.js';
 
 import { CreateAlarmRuleDto } from './dto/create-alarm-rule.dto.js';
 import { UpdateAlarmRuleDto } from './dto/update-alarm-rule.dto.js';
@@ -52,6 +53,7 @@ export class AlarmsService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly liveGateway: LiveGateway,
+    private readonly auditService: AuditService,
   ) {}
 
   async evaluateAlarms(
@@ -234,7 +236,7 @@ export class AlarmsService {
       [activeAlarm.id],
     );
   }
-    async createRule(dto: CreateAlarmRuleDto) {
+    async createRule(dto: CreateAlarmRuleDto, userId: number) {
     try {
       const result = await this.databaseService.query(
         `INSERT INTO alarm_rules (
@@ -255,7 +257,17 @@ export class AlarmsService {
         ],
       );
 
-      return result.rows[0];
+      const createdRule = result.rows[0];
+
+      await this.auditService.createLog({
+        userId,
+        action: 'CREATE_ALARM_RULE',
+        entityType: 'ALARM_RULE',
+        entityId: createdRule.id,
+        newValues: createdRule,
+      });
+
+      return createdRule;
     } catch (error: any) {
       if (error.code === '23505') {
         throw new ConflictException(
@@ -283,7 +295,7 @@ export class AlarmsService {
     return result.rows;
   }
 
-  async updateRule(id: number, dto: UpdateAlarmRuleDto) {
+  async updateRule(id: number, dto: UpdateAlarmRuleDto, userId: number) {
     const fields: string[] = [];
     const values: unknown[] = [];
 
@@ -312,6 +324,19 @@ export class AlarmsService {
 
     values.push(id);
 
+    const oldResult = await this.databaseService.query(
+      `SELECT *
+      FROM alarm_rules
+      WHERE id = $1`,
+      [id],
+    );
+
+    const oldRule = oldResult.rows[0];
+
+    if (!oldRule) {
+      throw new NotFoundException('Alarm rule not found');
+    }
+
     try {
       const result = await this.databaseService.query(
         `UPDATE alarm_rules
@@ -325,7 +350,18 @@ export class AlarmsService {
         throw new NotFoundException('Alarm rule not found');
       }
 
-      return result.rows[0];
+      const updatedRule = result.rows[0];
+
+      await this.auditService.createLog({
+        userId,
+        action: 'UPDATE_ALARM_RULE',
+        entityType: 'ALARM_RULE',
+        entityId: id,
+        oldValues: oldRule,
+        newValues: updatedRule,
+      });
+
+      return updatedRule;
     } catch (error: any) {
       if (error.code === '23505') {
         throw new ConflictException(
@@ -341,19 +377,29 @@ export class AlarmsService {
     }
   }
 
-  async deleteRule(id: number) {
+  async deleteRule(id: number, userId: number) {
     const result = await this.databaseService.query(
       `DELETE FROM alarm_rules
-       WHERE id = $1
-       RETURNING id`,
+      WHERE id = $1
+      RETURNING *`,
       [id],
     );
 
-    if (!result.rows[0]) {
+    const deletedRule = result.rows[0];
+
+    if (!deletedRule) {
       throw new NotFoundException('Alarm rule not found');
     }
 
-    return result.rows[0];
+    await this.auditService.createLog({
+      userId,
+      action: 'DELETE_ALARM_RULE',
+      entityType: 'ALARM_RULE',
+      entityId: id,
+      oldValues: deletedRule,
+    });
+
+    return { id: deletedRule.id };
   }
 
   async getActiveAlarms() {

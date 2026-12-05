@@ -1,5 +1,9 @@
-
-import { Body, Controller, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+} from '@nestjs/common';
 
 import { PollerService } from './poller.service.js';
 import { PollerHeartbeatDto } from './dto/poller-heartbeat.dto.js';
@@ -15,5 +19,10 @@ export class PollerController {
     return {
       success: true,
     };
+  }
+
+  @Get('health')
+  async getHealth() {
+    return this.pollerService.getPollerHealth();
   }
 }

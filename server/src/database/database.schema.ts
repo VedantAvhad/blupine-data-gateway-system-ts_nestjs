@@ -262,4 +262,32 @@ CREATE TABLE IF NOT EXISTS active_alarms (
 
 CREATE INDEX IF NOT EXISTS idx_active_alarm_lookup
 ON active_alarms(device_id, tag, alarm_type);
+
+-- 19. AUDIT LOGS
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id SERIAL PRIMARY KEY,
+
+    user_id INT REFERENCES users(id) ON DELETE SET NULL,
+
+    action TEXT NOT NULL,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT,
+
+    old_values JSONB,
+    new_values JSONB,
+
+    ip_address TEXT,
+    user_agent TEXT,
+
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_user
+ON audit_logs(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_audit_entity
+ON audit_logs(entity_type, entity_id);
+
+CREATE INDEX IF NOT EXISTS idx_audit_created
+ON audit_logs(created_at DESC);
 `;

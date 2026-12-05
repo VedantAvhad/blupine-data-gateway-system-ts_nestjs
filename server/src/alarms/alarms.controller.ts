@@ -40,11 +40,15 @@ export class AlarmsController {
   @Roles('ADMIN')
   async createRule(
     @Body() dto: CreateAlarmRuleDto,
+    @Req() req: AuthenticatedRequest,
   ) {
     return {
       success: true,
       message: 'Alarm rule created',
-      data: await this.alarmsService.createRule(dto),
+      data: await this.alarmsService.createRule(
+        dto,
+        req.user.id,
+      ),
     };
   }
 
@@ -65,11 +69,16 @@ export class AlarmsController {
   async updateRule(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateAlarmRuleDto,
+    @Req() req: AuthenticatedRequest,
   ) {
     return {
       success: true,
       message: 'Alarm rule updated',
-      data: await this.alarmsService.updateRule(id, dto),
+      data: await this.alarmsService.updateRule(
+        id,
+        dto,
+        req.user.id,
+      ),
     };
   }
 
@@ -78,11 +87,12 @@ export class AlarmsController {
   @Roles('ADMIN')
   async deleteRule(
     @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthenticatedRequest,
   ) {
     return {
       success: true,
       message: 'Alarm rule deleted',
-      data: await this.alarmsService.deleteRule(id),
+      data: await this.alarmsService.deleteRule(id, req.user.id),
     };
   }
 

@@ -14,15 +14,22 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { AuditService } from '../audit/audit.service.js';
+
+interface AuditRequestMetadata {
+  ipAddress?: string;
+  userAgent?: string;
+}
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly jwtService: JwtService,
+    private readonly auditService: AuditService,
   ) {}
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto, metadata?: AuditRequestMetadata) {
     const username = dto.username.trim();
     const email = dto.email.trim().toLowerCase();
 
@@ -61,10 +68,24 @@ export class AuthService {
       return result.rows[0];
     });
 
+    await this.auditService.createLog({
+      userId: user.id,
+      action: 'REGISTER',
+      entityType: 'USER',
+      entityId: user.id,
+      newValues: {
+        username: user.username,
+        email: user.email,
+        role: user.role,
+      },
+      ipAddress: metadata?.ipAddress,
+      userAgent: metadata?.userAgent,
+    });
+
     return user;
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto, metadata?: AuditRequestMetadata) {
     const email = dto.email.trim().toLowerCase();
 
     const result = await this.databaseService.query(
@@ -90,6 +111,19 @@ export class AuthService {
     };
 
     const token = await this.jwtService.signAsync(payload);
+
+    await this.auditService.createLog({
+      userId: user.id,
+      action: 'LOGIN',
+      entityType: 'USER',
+      entityId: user.id,
+      newValues: {
+        email: user.email,
+        role: user.role,
+      },
+      ipAddress: metadata?.ipAddress,
+      userAgent: metadata?.userAgent,
+    });
 
     return {
       token,
@@ -138,5 +172,42 @@ export class AuthService {
     return {
       success: true,
     };
+  }
+  async acknowledgeAlarm(id: number, userId: number) {
+    const oldResult = await this.databaseService.query(
+      `SELECT *
+      FROM alarm_history
+      WHERE id = $1`,
+      [id],
+    );
+
+    const oldAlarm = oldResult.rows[0];
+
+    if (!oldAlarm) {
+      throw new NotFoundException('Alarm history record not found');
+    }
+
+    const result = await this.databaseService.query(
+      `UPDATE alarm_history
+      SET acknowledged = TRUE,
+          acknowledged_by = $2,
+          acknowledged_at = NOW()
+      WHERE id = $1
+      RETURNING *`,
+      [id, userId],
+    );
+
+    const updatedAlarm = result.rows[0];
+
+    await this.auditService.createLog({
+      userId,
+      action: 'ACKNOWLEDGE_ALARM',
+      entityType: 'ALARM_HISTORY',
+      entityId: id,
+      oldValues: oldAlarm,
+      newValues: updatedAlarm,
+    });
+
+    return updatedAlarm;
   }
 }

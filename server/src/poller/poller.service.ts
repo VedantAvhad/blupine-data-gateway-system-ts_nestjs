@@ -35,4 +35,26 @@ export class PollerService {
       [pollerName, status, lastError],
     );
   }
+
+  async getPollerHealth() {
+    const result = await this.db.query(
+      `
+      SELECT
+        poller_name,
+        CASE
+          WHEN status = 'ONLINE'
+            AND last_seen >= NOW() - INTERVAL '3 minutes'
+          THEN 'ONLINE'
+          ELSE 'OFFLINE'
+        END AS effective_status,
+        last_seen,
+        last_error,
+        updated_at
+      FROM poller_heartbeat
+      ORDER BY poller_name
+      `,
+    );
+
+    return result.rows;
+  }
 }

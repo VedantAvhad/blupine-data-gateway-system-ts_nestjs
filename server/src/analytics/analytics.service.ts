@@ -302,4 +302,114 @@ export class AnalyticsService {
     return result.rows[0] ?? null;
   }
 
+  async exportHourlyAnalytics(
+    deviceId: number,
+    query: AnalyticsQueryDto,
+    ) {
+    this.validateRange(query);
+
+    const result = await this.db.query(
+        `SELECT
+        tag,
+        DATE_TRUNC('hour', created_at) AS hour_bucket,
+        AVG(value) AS avg_value,
+        MIN(value) AS min_value,
+        MAX(value) AS max_value,
+        COUNT(value) AS sample_count,
+        MAX(unit) AS unit
+        FROM device_values
+        WHERE device_id = $1
+        AND ($2::timestamp IS NULL OR created_at >= $2)
+        AND ($3::timestamp IS NULL OR created_at <= $3)
+        GROUP BY tag, DATE_TRUNC('hour', created_at)
+        ORDER BY hour_bucket DESC, tag`,
+        [deviceId, query.from ?? null, query.to ?? null],
+    );
+
+    return result.rows;
+  }
+
+  async exportDailyAnalytics(
+    deviceId: number,
+    query: AnalyticsQueryDto,
+    ) {
+    this.validateRange(query);
+
+    const result = await this.db.query(
+        `SELECT
+        tag,
+        day_bucket,
+        avg_value,
+        min_value,
+        max_value
+        FROM device_values_day
+        WHERE device_id = $1
+        AND ($2::date IS NULL OR day_bucket >= $2::date)
+        AND ($3::date IS NULL OR day_bucket <= $3::date)
+        ORDER BY day_bucket DESC, tag`,
+        [deviceId, query.from ?? null, query.to ?? null],
+    );
+
+    return result.rows;
+  }
+
+  async exportPlantHourlyAnalytics(
+    plantId: number,
+    query: AnalyticsQueryDto,
+    ) {
+    this.validateRange(query);
+
+    const result = await this.db.query(
+        `SELECT
+        d.id AS device_id,
+        d.name AS device_name,
+        dv.tag,
+        DATE_TRUNC('hour', dv.created_at) AS hour_bucket,
+        AVG(dv.value) AS avg_value,
+        MIN(dv.value) AS min_value,
+        MAX(dv.value) AS max_value,
+        COUNT(dv.value) AS sample_count,
+        MAX(dv.unit) AS unit
+        FROM device_values dv
+        JOIN devices d ON d.id = dv.device_id
+        WHERE d.plant_id = $1
+        AND ($2::timestamp IS NULL OR dv.created_at >= $2)
+        AND ($3::timestamp IS NULL OR dv.created_at <= $3)
+        GROUP BY
+        d.id, d.name, dv.tag,
+        DATE_TRUNC('hour', dv.created_at)
+        ORDER BY hour_bucket DESC, d.name, dv.tag`,
+        [plantId, query.from ?? null, query.to ?? null],
+    );
+
+    return result.rows;
+  }
+
+  async exportPlantDailyAnalytics(
+    plantId: number,
+    query: AnalyticsQueryDto,
+    ) {
+    this.validateRange(query);
+
+    const result = await this.db.query(
+        `SELECT
+        d.id AS device_id,
+        d.name AS device_name,
+        dvd.tag,
+        dvd.day_bucket,
+        dvd.avg_value,
+        dvd.min_value,
+        dvd.max_value
+        FROM device_values_day dvd
+        JOIN devices d ON d.id = dvd.device_id
+        WHERE d.plant_id = $1
+        AND ($2::date IS NULL OR dvd.day_bucket >= $2::date)
+        AND ($3::date IS NULL OR dvd.day_bucket <= $3::date)
+        ORDER BY dvd.day_bucket DESC, d.name, dvd.tag`,
+        [plantId, query.from ?? null, query.to ?? null],
+    );
+
+    return result.rows;
+  }
+
 }

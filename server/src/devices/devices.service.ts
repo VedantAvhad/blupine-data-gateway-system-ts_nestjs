@@ -294,6 +294,12 @@ export class DevicesService {
         d.id,
         d.name,
         dh.status,
+        CASE
+          WHEN dh.last_seen IS NULL THEN 'NOT_SEEN'
+          WHEN dh.last_seen >= NOW() - INTERVAL '30 seconds'
+            THEN 'ONLINE'
+          ELSE 'OFFLINE'
+        END AS effective_status,
         dh.last_seen,
         dh.reconnect_count,
         dh.last_error,

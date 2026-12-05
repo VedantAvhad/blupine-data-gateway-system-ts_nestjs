@@ -32,25 +32,25 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  async register(@Body() dto: RegisterDto) {
-    const user = await this.authService.register(dto);
-
-    return {
-      success: true,
-      message: 'User registered successfully',
-      user,
-    };
+  register(
+    @Body() dto: RegisterDto,
+    @Req() request: Request,
+  ) {
+    return this.authService.register(dto, {
+      ipAddress: request.ip,
+      userAgent: request.get('user-agent'),
+    });
   }
 
   @Post('login')
-  async login(@Body() dto: LoginDto) {
-    const data = await this.authService.login(dto);
-
-    return {
-      success: true,
-      message: 'Login successful',
-      ...data,
-    };
+  login(
+    @Body() dto: LoginDto,
+    @Req() request: Request,
+  ) {
+    return this.authService.login(dto, {
+      ipAddress: request.ip,
+      userAgent: request.get('user-agent'),
+    });
   }
 
   // ================= VERIFY PASSWORD RESET =================
